@@ -161,8 +161,6 @@ The parallel workflow added an important second lesson. The Claude/Gemini and Co
 | Venkata Subhadra | Charugalla | K12444798 |
 | Olha | Lushchyk | K12412809 |
 
-**Human-only pair in Phase II (Group B):** Nico Sami Diaz Cajas, Alexander Wollanek (the AI-aided pair in Phase I, see above).
-
 **GenAI tools used in Phase II:**
 - Olha Lushchyk: Claude (choosing techniques, notebook code, review of executed Kaggle runs, merging the two notebooks, explanations and presentation slides).
 - Venkata Subhadra Charugalla: ChatGPT (objective structure, verification cells, embedding-space and false-positive analysis, controlled counterfactual set, SHAP on controlled and real comments, layer-wise analysis, interactive dashboards).
