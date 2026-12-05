@@ -161,8 +161,6 @@ The parallel workflow added an important second lesson. The Claude/Gemini and Co
 | Venkata Subhadra | Charugalla | K12444798 |
 | Olha | Lushchyk | K12412809 |
 
-**Human-only pair in Phase II:** Group B (the AI-aided pair in Phase I, see above).
-
 **GenAI tools used in Phase II:** Claude (choosing techniques, notebook code, probes, attribution methods, activation patching, real-comment swaps, review of executed Kaggle runs, merging the two notebooks, explanations and presentation slides), ChatGPT (objective structure, verification cells, embedding-space and false-positive analysis, controlled counterfactual set, SHAP on controlled and real comments, layer-wise analysis, interactive dashboards).
 
 Detailed Phase II records are provided in [`ai-interactions/phase2_interaction_log.csv`](ai-interactions/phase2_interaction_log.csv), separate from the Phase I log. As in Phase I, the log contains only interactions that materially affected the experimental setup, analysis, visualization, debugging or interpretation, identifies the contributor and states how faithfully each prompt is reproduced.
