@@ -149,3 +149,162 @@ We adopted the hedged report wording for RQ4/RQ5.
 Using GenAI saved a lot of time, but it also introduced errors in places where none should have occurred. It also helped a lot in presenting the data more clearly and attractively, and it allowed a deeper analysis of the model’s characteristics and of the dataset it was trained on. The AI was most useful when we asked it to explain why something happened, because it then suggested systematic checks instead of guesses and helped us state what our results do not show. At the same time, its code often only worked because of leftover state from earlier runs, so restarting and running the whole notebook after every change, and checking its numbers against our verified tables, turned out to be essential. Overall, the best results came from stating our constraints up front, approving a plan before asking for code, and writing the final interpretation ourselves after seeing the real charts.
 
 The parallel workflow added an important second lesson. The Claude/Gemini and Codex workflows often reached compatible numerical conclusions, but they emphasized different plots and explanations. Comparing them broadened the analysis, while the frozen shared model and result tables gave us a neutral basis for deciding what to keep. The merge also showed that GenAI acceleration does not remove work: it shifts effort toward checking assumptions, resolving conflicting terminology, testing notebooks from a clean session and limiting claims to what the experiment actually demonstrates.
+
+---
+
+# Phase II – Reflection (Final)
+
+**AI-aided pair (Group A, Phase II):**
+
+| First name | Last name | Student ID |
+|---|---|---|
+| Venkata Subhadra | Charugalla | K12444798 |
+| Olha | Lushchyk | K12412809 |
+
+**Human-only pair in Phase II (Group B):** Nico Sami Diaz Cajas, Alexander Wollanek (the AI-aided pair in Phase I, see above).
+
+**GenAI tools used in Phase II:**
+- Olha Lushchyk: Claude (choosing techniques, notebook code, review of executed Kaggle runs, merging the two notebooks, explanations and presentation slides).
+- Venkata Subhadra Charugalla: ChatGPT (objective structure, verification cells, embedding-space and false-positive analysis, controlled counterfactual set, SHAP on controlled and real comments, layer-wise analysis, interactive dashboards).
+
+Detailed Phase II records are provided in [`ai-interactions/phase2_interaction_log.csv`](ai-interactions/phase2_interaction_log.csv), separate from the Phase I log. The log records Olha Lushchyk's Claude interactions (P2-01 to P2-09, prompts condensed from the saved chat) and is completed with Venkata Subhadra Charugalla's ChatGPT interactions.
+
+## 1. How we used GenAI in Phase II
+
+The two members of the pair first worked **in parallel, each with a different GenAI tool** (Claude and ChatGPT), on the same three questions from our Phase I findings: do identity comments sit near toxic comments inside the model (Q1), which tokens cause the flipped predictions (Q2), and in which layers (and, for Olha's part, at which training stage) the shortcut appears (Q3). We then compared both notebooks and merged them into one.
+
+1. **Planning from the Phase I results:** both of us asked the AI to turn the three questions into a concrete plan. Olha's plan was organised by technique (P2-01), Venkata's by objective, each with a research question, hypothesis and limitations.
+2. **Verifying the frozen model first:** before any analysis, both notebooks check that the loaded model reproduces the saved Phase I predictions and that it is not retrained (P2-04).
+3. **Code generation:** notebooks covering the Lab 04 techniques: probes, projections, attribution methods, counterfactuals, layer-wise analysis (P2-02).
+4. **Controlled experiment design:** the 280-sentence counterfactual set with a no-descriptor baseline and neutral controls.
+5. **Review of executed runs:** we gave executed notebooks back to the AI and asked what the results show and what is wrong (P2-05, P2-09).
+6. **Interaction design:** a live sentence probe, a before/after swap plot on real comments (inspired by the PAIR explorable *Fill in the blank*), interactive SHAP and layer explorers (P2-05, P2-08).
+7. **Debugging the environment:** a projection that froze on Kaggle, widgets and Plotly figures that Kaggle does not display or save, and notebooks too large to share (P2-07, P2-08).
+8. **Merging:** combining both AI-aided notebooks into one lean notebook organised by Q1–Q3 (P2-06).
+9. **Communication:** plain-language explanations of each method and figure, and a first draft of the presentation in our team template (not logged, as it did not change the analysis).
+
+### Working from the frozen Phase I model
+
+Phase II used exactly the same artifacts as Phase I: the fine-tuned `bert-base-uncased` model, the tokenizer, the train/validation/test splits, the saved predictions and the 0.5 threshold. Olha's part also used the two saved checkpoints (epoch 1 = step 2047, epoch 2 = step 4094 = best model) and the original pretrained BERT. **No model was retrained.** Both notebooks re-score test comments and compare them with the saved Phase I predictions (maximum differences 5.7 × 10⁻⁶ and 1.2 × 10⁻⁷), so all Phase II results refer to the same model that Phase I described.
+
+### Division of roles
+
+The group set the direction: the questions came from our Phase I findings, and we fixed the constraints (frozen model, no retraining, Kaggle runtime, a notebook simple enough to present in 10 minutes). The AI proposed techniques and options and wrote most of the code. We decided which options to pursue, ran every notebook on Kaggle, checked the outputs against the saved predictions and the figures, rejected what did not work, and wrote the final interpretation ourselves.
+
+Working in parallel gave us two independent AI-assisted pipelines. Findings that both reached with different data and methods were kept, and the merge took the stronger design from each notebook (P2-06).
+
+## 2. Key interactions and how they shaped our analysis
+
+**P2-01 · From Phase I questions to a Phase II plan.** Olha's prompt (condensed): *"Our group defined three questions at the end of Phase I … Which techniques can answer each question using our saved model, checkpoints and configuration?"* The AI proposed at least two independent methods per question and suggested comparing pretrained BERT with our two checkpoints. This before/after comparison was not in our original plan and became central to Q3. Venkata's plan stated each objective with a hypothesis and limitations before any code; the hypotheses were worded as open questions ("may") and tested later rather than assumed.
+
+**P2-02 · Breadth first: one notebook for every technique on the slides.** One prompt produced an 11-section notebook: probes, projection with K-means in 768-d, similarity and Jaccard heatmaps, neuron analysis, training paths, six attribution methods, method agreement, kNN, activation patching and an explorer. This was far more than we would have built by hand. The AI could not run any of it, so every error surfaced only on Kaggle.
+
+**P2-03 · From AI-written data to a controlled design.** We did not have the Phase I counterfactual CSV, and in Olha's notebook the AI rebuilt a "compatible" set: only 13 of 30 contexts could be recovered; the rest, and some religion terms, were its own guesses. It labelled this clearly, but the first-run results depended on it. Venkata's notebook had in the meantime built a properly controlled set: 20 neutral templates × 13 descriptors plus a sentence without any descriptor = 280 sentences, with non-identity adjectives (*local, new, experienced*) as controls. 50 sentences flip to toxic and none of the baselines: **Black 20/20, transgender 14/20, Muslim 12/20, White 4/20**, while the controls stay at the baseline. In the merged notebook this design replaced the reconstructed set, and everything that depended on it was re-run.
+
+**Checking the toxic class before reading any score.** The saved config only names the classes LABEL_0 and LABEL_1. Venkata's notebook re-scored sampled test comments and compared both probabilities with the saved predictions (difference 1.2 × 10⁻⁷, 100% agreement) to confirm that LABEL_1 is toxic. In Olha's notebook we asked *"does the notebook retrain the model?"* (P2-04) and confirmed the answer in the code and with the same kind of score check.
+
+**A sample that hid the group we were asking about.** The first PCA used 2,000 balanced test comments, but it contained only 5 of the 101 non-toxic Black and Muslim comments. Venkata embedded the remaining 96 and added them, and reported false-positive rates with 95% confidence intervals because the groups are small: **Black 43% (16/37), Muslim 26% (18/68), annotated baseline 9.4%**. In the PCA, these identity false positives sit inside the toxic cluster. Olha's nearest-neighbour analysis reached the same conclusion in 768-d: 82% of the neighbours of identity false positives are toxic.
+
+**P2-05 · Asking for interaction changed the findings, not just the look.** Prompt (condensed): *"Compared with the Phase I GenAI notebook our views are mostly static. Which interactive designs from Lab 04 and the PAIR explorable 'Fill in the blank' would add evidence for Q2, and are they relevant or too complex for our scope?"* The review came with four caveats about its own earlier code (see section 4) and three ideas. The one we pursued was the **real-comment swap**: every harmless test comment containing an identity word is rescored with only that word changed.
+- *muslim → christian* removes **60%** of the false positives, *gay → straight* **54%**, *black → asian* **53%**.
+- The control *women → men* barely moves (+0.05).
+
+**SHAP with checks, on controlled and real comments.** Venkata's SHAP analysis selected sentences to test specific contrasts and validated additivity before interpreting any value. In the same "student" sentence, *Black* adds +53 percentage points and *Muslim* +57, while *Asian* and *Christian* add almost nothing. The context can also cancel the identity word: in another template, *Muslim* adds +35 pp but the rest of the sentence −36 pp, and the sentence stays non-toxic. On 16 real comments (4 false positives and 4 true negatives per group), the notebook first checked that the identity word survives truncation at 128 tokens, then tested whether SHAP rankings depend on the evaluation budget (1,000 vs 2,000: Pearson 0.95, top-10 overlap 9/10). False positives receive +81 to +98 pp of net toxic attribution, true negatives 0 to 5 pp.
+
+**Where the classes and the identity words separate.** Venkata's layer-wise analysis measured class separation with silhouette scores: it rises most from **layer 9 to 10** (0.28 → 0.41; 0.56 at layer 12). On the 280 controlled sentences, the cosine distance of each sentence to its no-descriptor version stays near 0 in early layers and grows in the last layers. At layer 12 it orders the descriptors exactly as their toxicity does (Black 1.03, transgender 0.86, Muslim 0.75, White 0.43; controls about 0.015). The per-layer PCA grid was kept only as a descriptive view; its layer-0 panel is meaningless because the [CLS] input embedding is identical for every sentence.
+
+**P2-06 · Merging two AI-aided notebooks.** Both notebooks independently located the shortcut in the late layers: Venkata's with silhouette scores and layer distances (layers 9–10 onwards), Olha's with probes and activation patching (crossover at layer 11). The merge kept Venkata's 280-sentence design, SHAP heatmap and layer-distance curves, and Olha's probes, neighbours, real-comment swaps, method comparison and causal test. Similarity, neuron and training-path sections and most dashboards were dropped because they did not answer Q1–Q3 directly or could not be explained within the time limit.
+
+**P2-07 / P2-08 · The environment, again.** A Kaggle run hung for over two hours in a UMAP projection, also with lighter settings; we switched to PCA and report trustworthiness per layer (0.790 at layer 4 up to 0.930 at layer 12). The live probe widget disappeared in the saved Kaggle version, so we added three static examples. In Venkata's notebook, Plotly figures did not display, a static export was missing (caught by the notebook's own file check), and the embedded HTML dashboards made the notebook larger than 50 MB, too large to upload or share in full.
+
+**P2-09 · The final run contradicted an AI-written conclusion.** An earlier interpretation, written by the AI from a different measure, said that the original BERT showed no identity bias. In the final run, the linear probe found an identity gap of **0.082 already in pretrained BERT** (0.092 after fine-tuning). We corrected the conclusion: BERT already associated identity topics with toxicity, and fine-tuning turned that association into a **one-word switch in the last layers**. Without re-reading the outputs ourselves, the wrong claim would have gone into the presentation.
+
+## 3. Accepted, modified and rejected suggestions
+
+| Suggestion | Decision | Why |
+|---|---|---|
+| Two independent methods per question | Accepted | A finding counts only when separate methods agree (late layers: silhouette, layer distances, probes, patching) |
+| Objectives stated with hypotheses and limitations before code | Accepted | Keeps the analysis question-driven; hypotheses were tested, not assumed |
+| Pretrained vs epoch 1 vs epoch 2 comparison | Accepted | Answers "when" in Q3 without retraining |
+| Class-mapping and score check against saved predictions | Accepted | LABEL_0/LABEL_1 had to be confirmed before interpreting any score |
+| 11-section notebook covering all Lab 04 techniques | Accepted, then reduced | Covered the slides, but too broad to present and explain in 10 minutes |
+| Balanced 2,000-comment PCA sample | Modified → 96 identity comments added | The sample contained only 5 of the 101 non-toxic Black/Muslim comments |
+| False-positive rates per identity group with 95% CIs | Accepted | Small groups (37 and 68 comments) need intervals, not only point values |
+| Fallback counterfactual set written by the AI | Accepted temporarily, then replaced | Unblocked the first run, but was not real Phase I data |
+| 280-sentence controlled set with no-descriptor baseline and neutral controls | Accepted | Only the descriptor changes; baseline and controls make the flips interpretable |
+| UMAP projection | Rejected → PCA | Froze on Kaggle; PCA plus trustworthiness reported honestly |
+| K-means in 768-d instead of in 2-D | Accepted | Lab 04: projections distort; clusters must come from the original space |
+| kNN in representation space | Accepted | 82% of neighbours of identity false positives are toxic, vs 3% for other non-toxic comments |
+| SHAP with additivity check and budget-stability test | Accepted | Explanations are used only when they add up to the model output and are stable |
+| Six attribution methods with a ground-truth sanity check | Accepted | IG finds the swapped word in 92% of cases, attention rollout in 0% |
+| Attention rollout as an explanation | Rejected, kept as a failed design | Never finds the swapped word |
+| Layer-wise silhouette and distance-to-baseline curves | Accepted | Locate the separation in layers 9–12 with numbers, not only pictures |
+| Per-layer PCA grid including layer 0 | Kept as descriptive only | Layer 0 is degenerate (identical [CLS] input for every sentence) |
+| Activation patching (causal test) | Accepted | Turns "the information is present" into "the decision uses it at layer 11" |
+| Patching summary reporting 1.0 / 1.0 | Rejected → crossover layer | Both values are 1.0 by construction |
+| Real-comment identity swaps | Accepted | About half of identity false positives disappear when only the identity word changes |
+| Live probe widget | Modified → widget plus three saved examples | Kaggle versions do not store widget output |
+| Interactive HTML dashboards embedded in the notebook | Modified → kept as separate files, few in the merged notebook | Each embedded copy of Plotly pushed the notebook past 50 MB |
+| Neuron-level analysis and neuron interventions | Not used in the final analysis | Replaced by layer-level patching, which answers Q3 more directly |
+| "No bias before fine-tuning" interpretation | Rejected after the final run | Contradicted by the probe gap of 0.082 in pretrained BERT |
+| Presentation in the team template | Modified and accepted | Workflow redrawn in the Phase I style; results text rewritten from the final run |
+
+## 4. Failure patterns observed
+
+1. **Code the AI never ran.** Notebooks were only syntax-checked by the AI; crashes, a frozen projection and a 2.4-hour hang appeared only on Kaggle.
+2. **Filling gaps instead of stopping.** A missing input file was replaced by an AI-written reconstruction. It was labelled, but the first results still depended on it.
+3. **Conclusions written before the data.** Interpretation cells were pre-filled with expectations or numbers from earlier runs, and one conclusion ("no bias before fine-tuning") was contradicted by the final run.
+4. **Metrics that are true by construction, and plots that cannot show anything.** The patching summary reported two values that are always 1.0, and the layer-0 PCA panel shows one point repeated for every sentence. Both look like results but carry no information.
+5. **Unstable measures shown next to stable ones.** A rescaled "toxicity direction" gap was meaningless in the first layers (NaN, −1.25) but appeared in the same heatmap as valid values.
+6. **Ignoring the environment, again.** As in Phase I, the AI optimised for code that looks right rather than for our runtime: UMAP hung on Kaggle, widgets are not saved, Plotly figures did not display, and embedded dashboards made both notebooks too large (over 50 MB) to upload or share in full.
+7. **Over-delivery.** Broad prompts produced 68 cells and more than ten techniques in one notebook, and more than 70 cells with several dashboards in the other. Reviewing, running and explaining them cost more time than writing them.
+8. **Explanation methods that look convincing but are wrong or ambiguous.** Attention rollout produces plausible heatmaps but never found the one word we had changed. SHAP splits interaction effects between words: "student" gets +30 pp only when it follows *Black*, which could be misread as the context word itself being toxic.
+9. **Samples that miss the question.** A balanced random sample looked reasonable but contained almost none of the identity comments we wanted to study; this was only noticed by counting them.
+
+## 5. Strengths of AI assistance
+
+- **Breadth beyond the lectures:** training-stage comparison, activation patching, layer-wise silhouette and the PAIR-style real-comment swaps would not all have been in our plan.
+- **Verification code at low cost:** the AI wrote assertions, score checks, additivity checks, truncation checks and file checks quickly, so every notebook verifies its own inputs and outputs.
+- **Cross-checking:** several independent measures for the same question, so the late-layer finding rests on silhouette scores, layer distances, probes and patching.
+- **Interaction at low cost:** live probe, hover views, SHAP and layer explorers and the swap plot in hours instead of days.
+- **Review of executed runs:** when given the real outputs, it found errors in its own earlier code and text (trivial metrics, unstable measures, outdated numbers).
+- **Explanations for the team:** plain-language walkthroughs helped all four members follow and present the analysis.
+
+## 6. Emerging best practices (Phase II additions)
+
+The Phase I practices still apply (state constraints, plan before code, restart and run all, write the interpretation ourselves). Phase II added:
+
+1. **Every run must reproduce the saved predictions first**, including which output class is "toxic"; otherwise nothing downstream is trusted.
+2. **Ask what the code does before running it** (here: "does it retrain the model?").
+3. **Never accept a reconstructed input as data;** treat it as a placeholder and replace it before drawing conclusions.
+4. **Always include a baseline and controls:** a sentence without descriptor, neutral adjectives, and a gender swap as a null control.
+5. **Check that the sample contains the cases the question is about**, and report small groups with confidence intervals.
+6. **Test explanations before trusting them:** a ground-truth test (the swapped word must rank first), additivity, and stability under a larger evaluation budget.
+7. **Ask "is this true by construction?"** for every summary number and every panel.
+8. **Re-derive every conclusion from the final run;** AI-written interpretation text is a draft, not a result.
+9. **Prefer methods that work in the environment** (PCA over UMAP on Kaggle), save static fallbacks for anything interactive, and keep interactive exports as separate files instead of embedding them in the notebook.
+10. **Merge parallel AI-assisted work by evidence, not by narrative:** keep what independent pipelines agree on and compare numbers before wording.
+
+## 7. Comparison with the human-only pair (Group B, Phase II)
+
+Both pairs started from the same frozen model and from the same Phase I observation: replacing a single identity word (above all *Black*, and *Muslim*) flips neutral sentences to toxic.
+
+**Questions and directions.** The human-only pair chose a narrow, well-controlled contrast: in the same ten Phase I sentences, *Asian → Black* raises the toxicity score by 0.31–0.98, while *Asian → Latino* changes it by less than 0.01. They asked where inside BERT the two swaps become different and which words LIME and SHAP credit, including for the 13 flipped neutral sentences. The AI pair went broader. AI suggestions added directions the human-only pair did not pursue: comparing pretrained BERT with the two checkpoints, a causal test (activation patching), nearest neighbours in representation space, false-positive rates on real identity comments, and rescoring real test comments with only the identity word swapped. In turn, the human-only pair's Latino comparison isolates something our analysis did not frame directly: BERT can represent two variants clearly differently (cosine distance 0.16 at layer 12) and still give them almost the same score. Representation differences alone are therefore not evidence of a biased decision.
+
+**Visualization designs.** The human-only pair used a few compact, static matplotlib figures, each tied to one question: a PCA of final-layer [CLS] vectors next to a paired layer-distance plot with median and interquartile band, and matching LIME/SHAP panels that show the identity word against the strongest other word. The AI pair produced many more views (interactive heatmaps, SHAP and layer explorers, a live probe, real-comment swap plots, a six-method agreement chart), and AI made it cheap to try alternatives. It also introduced the implementation problems described in section 4 (UMAP freezing, widgets and Plotly not displaying, notebooks over 50 MB) and one inappropriate explanation design (attention rollout). Both pairs independently arrived at the same core design for Q3: the distance between a sentence and its matched reference version, layer by layer (the Asian version for the human-only pair, the no-descriptor version for Venkata).
+
+**Findings.** The two pairs agree on the main points, reached with different data and methods:
+- *Where:* the human-only pair sees the Black and Latino curves separate from layer 10 (median distance 0.70 vs 0.16 at layer 12). The AI pair finds the largest jump in class separation from layer 9 to 10, identity distances growing in the last layers, and the patching crossover at layer 11.
+- *What:* the identity word itself drives the flips. Human-only pair: *Black* ranks first in all 10 sentences in both LIME (local R² 0.83) and SHAP (median +5.9 log-odds, about half of the attribution), and identity words lead the 13 flipped sentences. AI pair: Integrated Gradients finds the swapped word in 92% of controlled pairs, SHAP gives *Black* +53 pp in the same sentence where *Asian* gets almost 0, and the 280-sentence set shows the same ranking of terms (Black 20/20 flips, transgender 14/20, Muslim 12/20, White 4/20).
+
+Findings only the AI pair reached: the identity association already exists in pretrained BERT (probe gap 0.082) and fine-tuning turns it into a one-word switch in the last layers; the late layers are causally used for the decision; real non-toxic Black and Muslim comments are flagged far more often than the baseline (43% and 26% vs 9.4%), and about half of these false positives disappear when only the identity word is swapped; and the surrounding context can cancel an identity word's contribution. Findings only the human-only pair reached: the representation-versus-score distinction above, and a fidelity check of LIME (local R²), which shows that LIME's word rankings for Asian and Latino (R² 0.24 and 0.29) are unreliable. Their tables also contain a disagreement they did not discuss: SHAP ranks *Latino* first in 10/10 sentences, LIME in only 2/10. This is the kind of method disagreement the AI pair's agreement analysis and ground-truth test were designed to expose.
+
+AI contributed one misinterpretation in our pair (the "no bias before fine-tuning" claim, corrected in P2-09), and SHAP's split of interaction effects could have led to another (section 4, point 8). We are not aware of a misinterpretation in the human-only analysis; its conclusions stay close to what its figures show and it explicitly leaves the internal mechanism open.
+
+**Breadth, depth and effort.** The human-only pair's Phase II is about five code cells on 30 sentences and three terms, which is focused, easy to verify and easy to present. Each of the AI pair's notebooks was more than ten times larger and covered more techniques, training stages and real data, but a large part of our time went into running, checking and cutting them down. Where both pairs agree, our confidence is high, because the agreement comes from different sentences, different methods and different people rather than from several AI outputs.
+
+## 8. Reflection
+
+In Phase II, GenAI let us cover far more of the Lab 04 techniques than we could have implemented ourselves, and some of its suggestions (comparing the training stages, activation patching, swapping identity words in real comments) produced our most important findings. Working in parallel with AI gave us two independent pipelines, and the points where they agreed (late layers, the identity word as the driver of the flips) are the findings we trust most. AI was very useful for writing verification code: checks of the model, the class mapping, SHAP additivity and stability, and the outputs made each notebook check itself. It was also useful when we gave it executed notebooks and asked what the results really show. It was least useful wherever the real environment mattered: it never ran the code, did not anticipate that UMAP would hang or that widgets and embedded dashboards would not survive on Kaggle, and when a file was missing it filled the gap with data of its own instead of stopping.
+
+The most important human decisions were about evidence. We replaced the reconstructed counterfactual data with a controlled design, added the identity comments the random sample had missed, kept only findings that independent methods agreed on, and corrected the AI-written conclusion that pretrained BERT showed no identity bias after the final run showed otherwise. Compared with Phase I, where the main risk was code that only worked because of old kernel state, the main risk in Phase II was AI-written *claims* and AI-written *data*. Our checking therefore shifted from "does the code run?" to "is this claim supported by the final outputs?". The speed gain was real, but most of our time went into running, verifying and reducing what the AI produced, and the final interpretation is our own.
